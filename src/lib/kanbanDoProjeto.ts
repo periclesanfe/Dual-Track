@@ -102,8 +102,9 @@ function cartaoDaFila(onda: OndaDaFila, cartao: { codigo: string; titulo: string
 }
 
 /** As histórias de todas as worktrees (a mesma em duas fica na mais adiantada), as tarefas do
- *  quadro de construção (UC26), com o branch e o PR delas, os outros branches e PRs do git (UC24)
- *  e, na Fila, os cartões do mapa que ainda não viraram história nem branch. */
+ *  quadro de construção (UC26), com o branch e o PR delas, os outros branches e PRs do git (UC24),
+ *  os tickets da sprint ativa do GovPlan e, na Fila, os cartões do mapa que ainda não viraram
+ *  história nem branch. */
 export function cartoesDoProjeto(
   fotos: LiveWorktreeSnapshot[],
   fila: OndaDaFila[],
@@ -111,6 +112,7 @@ export function cartoesDoProjeto(
   pastasComDiario: string[] = [],
   quadro: QuadroDeConstrucao | null = null,
   agora: Date = new Date(),
+  doGovplan: UserStoryCard[] = [],
 ): UserStoryCard[] {
   const historias = new Map<string, UserStoryCard>();
   for (const foto of fotos) {
@@ -129,6 +131,11 @@ export function cartoesDoProjeto(
   const doDiario = avisarDiscordancia([...historias.values()], fotos, andamento);
   const { cartoes: doQuadro, resto } = juntarAoQuadro(cartoesDoQuadro(quadro, agora), doGit);
   const vistos = new Set([...doDiario, ...doQuadro, ...resto].map((c) => c.cardCode).filter(Boolean));
+  // Os tickets do GovPlan que já têm cartão por outra fonte (o mesmo código) não se repetem. O
+  // cartão do git só guarda em `cardCode` código de cartão do mapa (Cxx), então vale o `code`.
+  const codigos = new Set([...doDiario, ...doQuadro, ...resto].map((c) => c.code));
+  const govplan = doGovplan.filter((c) => !codigos.has(c.code) && !vistos.has(c.cardCode));
+  govplan.forEach((c) => vistos.add(c.cardCode));
   const naFila: UserStoryCard[] = [];
   for (const onda of fila) {
     for (const cartao of onda.cartoes) {
@@ -137,5 +144,5 @@ export function cartoesDoProjeto(
       naFila.push(cartaoDaFila(onda, cartao));
     }
   }
-  return [...doDiario, ...doQuadro, ...resto, ...naFila];
+  return [...doDiario, ...doQuadro, ...resto, ...govplan, ...naFila];
 }

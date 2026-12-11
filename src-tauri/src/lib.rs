@@ -19,6 +19,7 @@ pub mod test_logs;
 pub mod test_monitor;
 pub mod transcricao;
 pub mod uml;
+mod govplan;
 mod quadro_construcao;
 mod responder;
 mod uml_imagens;
@@ -33,10 +34,7 @@ use models::{
     TerminalCommandResponse, UmlDoProjeto, VaultFileEntry, WaveFeatureInput,
     WaveValidationResult, WorktreeEntry,
 };
-use std::path::PathBuf;
-use std::process::Child;
-use std::sync::Mutex;
-use std::time::Duration;
+use std::{path::PathBuf, process::Child, sync::Mutex, time::Duration};
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{Manager, RunEvent, State};
 
@@ -366,6 +364,7 @@ pub fn run() {
             uml_imagens::list_uml_docs_command,
             uml_imagens::read_uml_image_command,
             quadro_construcao::read_build_board_command,
+            govplan::read_govplan_kanban_command,
             formato::read_pointed_format_command,
             formato::point_format_command,
             formato::forget_format_command,
