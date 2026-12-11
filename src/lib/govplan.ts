@@ -17,7 +17,10 @@ function coluna(status: StatusDoGovplan | undefined): { column: KanbanColumnId; 
 }
 
 function cartao(t: TicketDoGovplan, pais: Map<string, TicketDoGovplan>, sprint: string): UserStoryCard {
-  const { column, aviso } = coluna(t.status);
+  const { column, aviso: doStatus } = coluna(t.status);
+  // As etiquetas do GovPlan vão para o aviso do cartão: é ali que se vê, sem abrir o ticket, que
+  // ele está parado esperando alguém de fora.
+  const aviso = [doStatus, ...(t.tags ?? []).map((e) => e.label)].filter(Boolean).join(" · ") || undefined;
   const pai = t.parentId ? pais.get(t.parentId) : undefined;
   const descricao = textoDaDescricao(t.description);
   return {

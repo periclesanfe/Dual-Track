@@ -54,6 +54,23 @@ describe("os cenários escritos no ticket", () => {
   });
 });
 
+describe("as etiquetas do ticket", () => {
+  it("vão para o aviso do cartão, junto do aviso do status", () => {
+    const base: TicketDoGovplan = { id: "id-E", code: "P-7", title: "e", kind: "Story", storyPoints: null, parentId: null, isSprintMember: true };
+    const [semNada, comEtiqueta, comAs2] = cartoesDoGovplan({
+      sprint: { name: "S" },
+      tickets: [
+        { ...base, status: st("A Fazer", { isInitial: true }) },
+        { ...base, status: st("A Fazer", { isInitial: true }), tags: [{ label: "Aguarda engenheiro" }] },
+        { ...base, status: st("Pausado"), tags: [{ label: "Aguarda engenheiro" }] },
+      ],
+    });
+    expect(semNada.avisoDaFonte).toBeUndefined();
+    expect(comEtiqueta.avisoDaFonte).toBe("Aguarda engenheiro");
+    expect(comAs2.avisoDaFonte).toBe('"Pausado" no GovPlan · Aguarda engenheiro');
+  });
+});
+
 describe("os filhos do ticket como tarefas", () => {
   it("o status do GovPlan dá o estado da tarefa, e o rótulo fica no título", () => {
     const tarefas = tarefasDosFilhos([
