@@ -24,6 +24,9 @@ export interface TicketDoGovplan {
   assignees?: { name: string }[];
   /** true: folha da sprint; false: história ou épico trazido só como contêiner. */
   isSprintMember?: boolean;
+  /** Markdown ou, nos importados do Trello, HTML. */
+  description?: string | null;
+  childCount?: number;
 }
 
 export interface KanbanDoGovplan {
@@ -36,4 +39,11 @@ export async function lerKanbanDoGovplan(): Promise<KanbanDoGovplan | null> {
   if (!isTauriEnvironment()) return null;
   const texto = await invoke<string | null>("read_govplan_kanban_command");
   return texto ? (JSON.parse(texto) as KanbanDoGovplan) : null;
+}
+
+/** Os filhos diretos de um ticket, pelo UUID; `null` sem configuração ou fora do Tauri. */
+export async function lerFilhosDoGovplan(ticket: string): Promise<TicketDoGovplan[] | null> {
+  if (!isTauriEnvironment()) return null;
+  const texto = await invoke<string | null>("read_govplan_children_command", { ticket });
+  return texto ? (JSON.parse(texto) as TicketDoGovplan[]) : null;
 }

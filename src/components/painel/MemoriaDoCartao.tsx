@@ -3,7 +3,7 @@
 // o aviso de que são só busca. Lido quando a aba abre, sem polling.
 
 import { useEffect, useState } from "react";
-import { consultaDoTitulo, type PaginaDaMemoria } from "../../lib/memoria";
+import { consultaDasLigadas, consultaDoTitulo, type PaginaDaMemoria } from "../../lib/memoria";
 import { lerMemoria } from "../../services/memoria";
 
 interface Props {
@@ -39,7 +39,7 @@ export function MemoriaDoCartao({ pasta, codigo, titulo }: Props) {
     let montado = true;
     setLeitura(null);
     const consulta = consultaDoTitulo(titulo);
-    Promise.all([lerMemoria(pasta, consulta, codigo), lerMemoria(pasta, consulta)])
+    Promise.all([lerMemoria(pasta, consultaDasLigadas(codigo, titulo), codigo), consulta ? lerMemoria(pasta, consulta) : []])
       .then(([ligadas, todas]) => {
         const vistas = new Set(ligadas.map((p) => p.caminho));
         if (montado) setLeitura({ ligadas, parecidas: todas.filter((p) => !vistas.has(p.caminho)).slice(0, 3), erro: "" });

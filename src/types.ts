@@ -84,6 +84,9 @@ export interface UserStoryCard {
   nota?: string;
   /** O arquivo de onde veio o estado, como o Markdown do quadro de construção. */
   origem?: string;
+  /** O ticket do GovPlan de onde o cartão veio: o UUID (para ler os filhos), a descrição em
+   *  texto e quantos filhos ele tem, inclusive os de fora da sprint. */
+  govplan?: { id: string; descricao: string; filhos: number };
   /** O que espera o dono nesta tarefa: as perguntas abertas e os achados da supervisão (H16.2). */
   esperando?: string;
 }
