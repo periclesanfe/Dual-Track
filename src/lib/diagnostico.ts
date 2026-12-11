@@ -11,6 +11,7 @@ import type { UmlDoProjeto } from "../services/uml";
 import type { QuadroDeConstrucao } from "../services/quadro";
 import type { FormatoApontado } from "../services/formato";
 import { itemDoQuadroDeConstrucao, mapaComOApontado } from "./formatoApontado";
+import { comFontesExternas, type FontesExternas } from "./fontesExternas";
 
 export interface EntradaDoDiagnostico {
   nome: string;
@@ -34,6 +35,8 @@ export interface EntradaDoDiagnostico {
   quadro?: QuadroDeConstrucao | null;
   /** O mapa e o quadro apontados na tela (UC28). */
   apontado?: FormatoApontado | null;
+  /** O GovPlan e o ai-memory, que cobrem o mapa e o produto de fora do repositório. */
+  fontes?: FontesExternas;
 }
 
 /** Reconhecido: o painel achou, mas ainda não mostra (os cenários em lista e a UML); nunca pronto. */
@@ -177,7 +180,7 @@ function itemDoClaudeMd(tem: boolean | null): ItemDoDiagnostico {
  *  construção, quando há um, a UML, os frames e os cenários. */
 export function diagnosticar(e: EntradaDoDiagnostico): ItemDoDiagnostico[] {
   const [produto, mapa, ...doQuadro] = itensDosDocumentos(e);
-  return [
+  return comFontesExternas([
     {
       id: "git",
       rotulo: "Repositório git",
@@ -195,7 +198,7 @@ export function diagnosticar(e: EntradaDoDiagnostico): ItemDoDiagnostico[] {
     ...[itemDoQuadroDeConstrucao(e.quadro, e.apontado)].filter((i): i is ItemDoDiagnostico => i !== null),
     itemDaUml(e.uml),
     ...doQuadro,
-  ];
+  ], e.fontes ?? {});
 }
 
 /** O que o pedido manda escrever: a falta que um documento resolve. O git, o andamento e a UML o

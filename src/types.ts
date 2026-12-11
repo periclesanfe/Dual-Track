@@ -88,7 +88,7 @@ export interface UserStoryCard {
   esperando?: string;
 }
 
-export type FonteDoEstado = "diário" | "quadro" | "git" | "mapa";
+export type FonteDoEstado = "diário" | "quadro" | "git" | "mapa" | "govplan";
 
 export interface TerminalLogEntry {
   id: string;

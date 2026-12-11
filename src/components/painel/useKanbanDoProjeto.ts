@@ -9,6 +9,7 @@ import { cartoesDoProjeto, filaDoMapa } from "../../lib/kanbanDoProjeto";
 import { useDocumentosDoProjeto } from "../requisitos/useDocumentosDoProjeto";
 import { useAndamentoDoGit } from "./useAndamentoDoGit";
 import { useQuadroDeConstrucao } from "./useQuadroDeConstrucao";
+import { useKanbanDoGovplan } from "./useKanbanDoGovplan";
 
 export function useKanbanDoProjeto(
   ativo: boolean,
@@ -50,6 +51,7 @@ export function useKanbanDoProjeto(
   const { quadro, lidoEm } = useQuadroDeConstrucao(ativo, repoPath);
   const { mapa } = useDocumentosDoProjeto(repoPath, 5000, ativo);
   const fila = useMemo(() => filaDoMapa(mapa?.texto ?? ""), [mapa]);
+  const govplan = useKanbanDoGovplan(ativo);
   return useMemo(
     () =>
       cartoesDoProjeto(
@@ -59,7 +61,8 @@ export function useKanbanDoProjeto(
         worktrees.filter((w) => w.wave_id).map((w) => w.path),
         quadro,
         lidoEm,
+        govplan.cartoes,
       ),
-    [liveSnapshot, fotos, fila, andamento, worktrees, quadro, lidoEm]
+    [liveSnapshot, fotos, fila, andamento, worktrees, quadro, lidoEm, govplan.cartoes]
   );
 }

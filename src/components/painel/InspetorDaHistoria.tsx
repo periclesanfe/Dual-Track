@@ -2,6 +2,7 @@
 // que as cumprem, os cenários com o estado que o diário registrou e os commits.
 
 import { useState } from "react";
+import { MemoriaDoCartao } from "./MemoriaDoCartao";
 import { CheckCircle2, Clock } from "lucide-react";
 import type { LiveWorktreeSnapshot } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
@@ -57,7 +58,7 @@ export function InspetorDaHistoria({
 }: Props) {
   const idDaHistoria = selectedStory?.code.split(" ")[0];
   const selectedStoryTelemetry = liveSnapshot?.stories_telemetry?.find((t) => t.story_id === idDaHistoria) ?? null;
-  const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits">("tasks");
+  const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits" | "memoria">("tasks");
   const historiaDoInspetor = selectedStory ?? HISTORIA_VAZIA;
   const passoAgora = PASSOS.find((p) => liveSnapshot?.active_workflow_step === `${selectedStoryTelemetry?.story_id}${p.suffix}`);
   const naFila = historiaDoInspetor.id.startsWith("fila-");
@@ -128,6 +129,7 @@ export function InspetorDaHistoria({
                 liveSnapshot?.recent_commits.length || 0
               })`,
             },
+            { id: "memoria", label: "Memória" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -151,6 +153,9 @@ export function InspetorDaHistoria({
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {vazio && <p className="text-[11px] text-zinc-500 leading-relaxed">{vazio}</p>}
+        {inspectorSection === "memoria" && selectedStory && (
+          <MemoriaDoCartao pasta={liveSnapshot?.worktree_path ?? ""} codigo={selectedStory.code} titulo={selectedStory.title} />
+        )}
         {inspectorSection === "tasks" &&
           historiaDoInspetor.tasks.map((t, idx) => {
             const isDone = t.status === "DONE";

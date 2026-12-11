@@ -11,6 +11,7 @@ import { useAndamentoDoGit } from "../painel/useAndamentoDoGit";
 import { useDocumentosDoProjeto } from "../requisitos/useDocumentosDoProjeto";
 import { Janela } from "./Janela";
 import { useFormatoApontado } from "./useFormatoApontado";
+import { useFontesExternas } from "./useFontesExternas";
 
 const ICONE: Record<EstadoDoItem, { Icone: typeof CheckCircle2; cor: string }> = {
   pronto: { Icone: CheckCircle2, cor: "text-emerald-400" },
@@ -60,6 +61,7 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
     };
   }, [repoPath]);
   const andamento = useAndamentoDoGit(true, repoPath);
+  const fontes = useFontesExternas(repoPath);
   const [uml, setUml] = useState<UmlDoProjeto | null>(null);
   useEffect(() => {
     setUml(null);
@@ -86,8 +88,9 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
       uml,
       quadro: formato.quadro,
       apontado: formato.apontado,
+      fontes,
     }),
-    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, discovery, lido, andamento, uml, formato.quadro, formato.apontado]
+    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, discovery, lido, andamento, uml, formato.quadro, formato.apontado, fontes]
   );
   const itens = useMemo(() => diagnosticar(entrada), [entrada]);
   const pronto = podePedir(entrada);
