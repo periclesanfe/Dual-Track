@@ -364,7 +364,7 @@ pub fn run() {
             uml_imagens::list_uml_docs_command,
             uml_imagens::read_uml_image_command,
             quadro_construcao::read_build_board_command,
-            govplan::read_govplan_kanban_command,
+            govplan::read_govplan_kanban_command, govplan::read_govplan_children_command,
             memoria::read_memory_command,
             formato::read_pointed_format_command,
             formato::point_format_command,

@@ -15,6 +15,14 @@ export function consultaDoTitulo(titulo: string): string {
   return [...new Set(palavras.map((p) => p.toLowerCase()))].slice(0, 8).join(" OR ");
 }
 
+/** A busca das ligadas: quem escolhe é a tag, e a busca só precisa casar alguma coisa da página.
+ *  O código entra como frase (a página que cita o cartão casa, mesmo sem palavra do título). */
+export function consultaDasLigadas(codigo: string, titulo: string): string {
+  const frase = `"${codigo.replace(/"/g, '""')}"`;
+  const palavras = consultaDoTitulo(titulo);
+  return palavras ? `${frase} OR ${palavras}` : frase;
+}
+
 const ENTIDADES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 
 /** O trecho vem com `<mark>` na palavra achada e com as entidades do HTML; a tela mostra texto. */

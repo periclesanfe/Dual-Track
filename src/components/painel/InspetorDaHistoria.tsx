@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { MemoriaDoCartao } from "./MemoriaDoCartao";
+import { useCartaoDoGovplan } from "./useCartaoDoGovplan";
 import { CheckCircle2, Clock } from "lucide-react";
 import type { LiveWorktreeSnapshot } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
@@ -58,17 +59,27 @@ export function InspetorDaHistoria({
 }: Props) {
   const idDaHistoria = selectedStory?.code.split(" ")[0];
   const selectedStoryTelemetry = liveSnapshot?.stories_telemetry?.find((t) => t.story_id === idDaHistoria) ?? null;
-  const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits" | "memoria">("tasks");
-  const historiaDoInspetor = selectedStory ?? HISTORIA_VAZIA;
+  const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits" | "memoria" | "ticket">("tasks");
+  const doGovplan = useCartaoDoGovplan(selectedStory);
+  const historiaDoInspetor = doGovplan.cartao ?? HISTORIA_VAZIA;
+  const ticket = historiaDoInspetor.govplan;
+  // A aba Ticket só existe no cartão do GovPlan; trocando para outro cartão, volta às tarefas.
+  if (inspectorSection === "ticket" && !ticket) setInspectorSection("tasks");
   const passoAgora = PASSOS.find((p) => liveSnapshot?.active_workflow_step === `${selectedStoryTelemetry?.story_id}${p.suffix}`);
   const naFila = historiaDoInspetor.id.startsWith("fila-");
   const vazio =
     inspectorSection === "tasks" && !historiaDoInspetor.tasks.length
-      ? naFila
+      ? ticket
+        ? doGovplan.lendo
+          ? "Lendo os filhos do ticket no GovPlan…"
+          : doGovplan.erro || "O ticket não tem filhos no GovPlan."
+        : naFila
         ? "Este cartão ainda está na fila do mapa. Ele vira história, com tarefas e cenários, quando a onda dele for a próxima."
         : "O mapa não lista tarefas desta história. Elas são as linhas - [ ] embaixo do título dela no mapa de histórias."
       : inspectorSection === "gherkin" && !historiaDoInspetor.gherkinScenarios.length
-        ? naFila
+        ? ticket
+          ? "O ticket não tem cenários. Eles são as linhas Cenário:, Dado, Quando e Então na descrição dele."
+          : naFila
           ? "Os cenários deste cartão são escritos quando a onda dele for a próxima."
           : "O mapa não tem cenários desta história (Dado, Quando, Então embaixo do título dela)."
         : "";
@@ -130,6 +141,7 @@ export function InspetorDaHistoria({
               })`,
             },
             { id: "memoria", label: "Memória" },
+            ...(ticket ? [{ id: "ticket", label: "Ticket" }] : []),
           ].map((tab) => (
             <button
               key={tab.id}
@@ -153,6 +165,11 @@ export function InspetorDaHistoria({
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {vazio && <p className="text-[11px] text-zinc-500 leading-relaxed">{vazio}</p>}
+        {inspectorSection === "ticket" && ticket && (
+          <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-wrap break-words">
+            {ticket.descricao || "O ticket não tem descrição no GovPlan."}
+          </p>
+        )}
         {inspectorSection === "memoria" && selectedStory && (
           <MemoriaDoCartao pasta={liveSnapshot?.worktree_path ?? ""} codigo={selectedStory.code} titulo={selectedStory.title} />
         )}
