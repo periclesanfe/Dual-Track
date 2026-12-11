@@ -27,6 +27,8 @@ export interface TicketDoGovplan {
   /** Markdown ou, nos importados do Trello, HTML. */
   description?: string | null;
   childCount?: number;
+  /** As etiquetas do ticket (ex.: "Aguarda engenheiro"), que o cartão mostra no aviso. */
+  tags?: { label: string }[];
 }
 
 export interface KanbanDoGovplan {
