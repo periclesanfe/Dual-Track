@@ -1,0 +1,30 @@
+// O ai-memory no inspetor do cartão: a busca tirada do título e as páginas que voltam.
+
+import { describe, expect, it } from "vitest";
+import { consultaDoTitulo, paginasDaMemoria } from "./memoria";
+
+describe("a busca pelo título", () => {
+  it("junta as palavras de 4 letras ou mais com OR, sem repetir", () => {
+    expect(consultaDoTitulo("Mapear as fontes do TSE para 2026 (fontes)")).toBe("mapear OR fontes OR para OR 2026");
+  });
+
+  it("tira os sinais que a busca leria como operador", () => {
+    expect(consultaDoTitulo('Gov+ "NEAR" -obras: contrato*')).toBe("near OR obras OR contrato");
+  });
+
+  it("título sem palavra longa dá busca vazia", () => {
+    expect(consultaDoTitulo("UI do SEI")).toBe("");
+  });
+});
+
+describe("as páginas da memória", () => {
+  it("mostra o trecho como texto, sem a marca nem as entidades", () => {
+    const json = JSON.stringify({ hits: [{ path: "decisions/x.md", title: "X", snippet: "…o <mark>deploy</mark> d&#39;agora &amp; depois" }] });
+    expect(paginasDaMemoria(json)).toEqual([{ caminho: "decisions/x.md", titulo: "X", trecho: "…o deploy d'agora & depois" }]);
+  });
+
+  it("a página sem título usa o caminho, e a resposta sem hits é lista vazia", () => {
+    expect(paginasDaMemoria(JSON.stringify({ hits: [{ path: "notes/y.md" }] }))[0].titulo).toBe("notes/y.md");
+    expect(paginasDaMemoria("{}")).toEqual([]);
+  });
+});

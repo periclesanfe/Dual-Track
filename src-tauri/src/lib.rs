@@ -20,6 +20,7 @@ pub mod test_monitor;
 pub mod transcricao;
 pub mod uml;
 mod govplan;
+mod memoria;
 mod quadro_construcao;
 mod responder;
 mod uml_imagens;
@@ -35,8 +36,7 @@ use models::{
     WaveValidationResult, WorktreeEntry,
 };
 use std::{path::PathBuf, process::Child, sync::Mutex, time::Duration};
-use tauri::ipc::{Channel, InvokeResponseBody};
-use tauri::{Manager, RunEvent, State};
+use tauri::{ipc::{Channel, InvokeResponseBody}, Manager, RunEvent, State};
 
 // Todo comando que lê disco, git ou processos roda com `(async)`. Sem isso o Tauri roda o
 // comando na thread principal, e a tela congelava: a fila de testes leva ~1,4 s e era
@@ -365,6 +365,7 @@ pub fn run() {
             uml_imagens::read_uml_image_command,
             quadro_construcao::read_build_board_command,
             govplan::read_govplan_kanban_command,
+            memoria::read_memory_command,
             formato::read_pointed_format_command,
             formato::point_format_command,
             formato::forget_format_command,
